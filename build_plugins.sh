@@ -119,12 +119,12 @@ for b in roku-ecp/bin/roku_ecp ps5-wake/bin/ps5_wake ps5-wake/bin/ps5_page switc
     done
 done
 
-# 7. Package into dist/. The archives are reproducible (sorted names, no times or owners), so
-# the same binaries always give the same SHA-256.
+# 7. Package into dist/. The archives are reproducible (sorted names, no times or owners, modes
+# not taken from the umask: 0644/0755), so the same binaries always give the same SHA-256.
 mkdir -p "$PLUGINS_ROOT/dist"
 for p in roku-ecp ps5-wake switch2-wake wol sony-bravia samsung-tv lg-webos android-tv; do
     echo "[*] Packaging $p..."
-    tar --sort=name --mtime='@0' --owner=0 --group=0 --numeric-owner \
+    tar --sort=name --mtime='@0' --owner=0 --group=0 --numeric-owner --mode='u+rwX,go+rX,go-w' \
         -cf - -C "$PLUGINS_ROOT/${p}" manifest.json bin/ | gzip -n -9 > "$PLUGINS_ROOT/dist/${p}-plugin.tar.gz"
     echo "[+] Created dist/${p}-plugin.tar.gz ($(ls -lh "$PLUGINS_ROOT/dist/${p}-plugin.tar.gz" | awk '{print $5}'))"
 done

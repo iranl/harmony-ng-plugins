@@ -29,7 +29,8 @@ CI builds and tests it with the other plugins, so it stays correct.
    `build_tv my-device my_device.c test_my_device.py`.
 5. Test against a fake device: `test_my_plugin.py` (Python, `scripts/fake_ws.py` has the Plugin
    helper and a fake WebSocket/TLS server).
-6. Open a pull request. Bump `version` to release a change.
+6. Run `./build_plugins.sh` and commit the rebuilt `*/bin/` files with the change (CI fails when
+   they differ from its build). Open a pull request. Bump `version` to release a change.
 
 ## Rules of the Hub
 

@@ -81,10 +81,12 @@ jobs:
       - name: Check committed binaries match the sources
         run: |
           # The archives are reproducible; the committed */bin/ files are what a dev install
-          # ("pull") fetches, so they should be this build
+          # ("pull") fetches, so they must be this build, executable bit included. A warning was
+          # not enough: stale binaries stayed on main unnoticed.
           if ! git diff --quiet -- '*/bin/*'; then
-            git diff --stat -- '*/bin/*'
-            echo "::warning::committed */bin/ binaries differ from this build: run build_plugins.sh and commit them"
+            git diff --stat --summary -- '*/bin/*'
+            echo "::error::committed */bin/ files differ from this build (content or mode): run build_plugins.sh and commit them"
+            exit 1
           fi
 
       - name: Check binaries are MIPS

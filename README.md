@@ -77,7 +77,10 @@ BEARSSL_DIR=../harmony-hub-control/build/tmp/bearssl scripts/run_host_tests.sh
 
 **CI** (`ci.yml`) runs the same on every push and pull request. It fetches the Bootlin MIPS
 uClibc toolchain (pinned by SHA-256) and BearSSL (pinned commit), and uploads the archives as
-the `plugin-archives` artifact.
+the `plugin-archives` artifact. It fails when the committed `*/bin/` files differ from its
+build (content or executable bit): a change to a plugin's source, a shared header in `common/`
+or `build_plugins.sh` comes with the binaries `./build_plugins.sh` rebuilt (commit them, not
+`repository.json`).
 
 **Releases** (`release.yml`): bump `version` in a plugin's `manifest.json` and push to `main`
 (or run the workflow by hand). For each plugin version without a release, the workflow
