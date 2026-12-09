@@ -1,7 +1,7 @@
 {
   "id": "apple-tv",
   "name": "Apple TV (Companion Link)",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "min_harmony_version": "4.0.0",
   "author": "Harmony-NG Community",
   "description": "Control Apple TV HD and 4K (tvOS 13+) over local network via Companion Link (4-digit PIN pairing, mDNS port discovery, remote holds, apps, power, Wake-on-LAN). Protocol based on pyatv documentation (pyatv.dev/documentation/, MIT).",

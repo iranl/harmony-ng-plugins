@@ -215,9 +215,11 @@ static int frame_recv(int fd, uint8_t *ftype, uint8_t *buf, size_t buf_sz, size_
     return 0;
 }
 
+/* Companion Link uses a 12-byte little-endian counter nonce (pyatv: Chacha20Cipher
+ * nonce_length=12), so the counter occupies the first bytes, not the last 8. */
 static void nonce_from_u64(uint8_t out[12], uint64_t ctr) {
-    memset(out, 0, 4);
-    for (int i = 0; i < 8; i++) out[4 + i] = (uint8_t)((ctr >> (8 * i)) & 0xFFU);
+    for (int i = 0; i < 8; i++) out[i] = (uint8_t)((ctr >> (8 * i)) & 0xFFU);
+    memset(out + 8, 0, 4);
 }
 
 static void nonce_from_str(uint8_t out[12], const char *tag8) {

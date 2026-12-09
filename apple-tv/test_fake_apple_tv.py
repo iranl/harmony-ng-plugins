@@ -508,7 +508,7 @@ class FakeAppleTV:
                     send_frame(sock, 6, opack_pack({'_pd': tlv_pack([(6, b'\x04')])}))
 
             elif ftype == 8:  # E_OPACK
-                nonce = b'\x00\x00\x00\x00' + rx_ctr.to_bytes(8, 'little')
+                nonce = rx_ctr.to_bytes(12, 'little')
                 rx_ctr += 1
                 plain = aead_open(rx_key, nonce, hdr, payload)
                 req = opack_unpack(plain)
@@ -530,7 +530,7 @@ class FakeAppleTV:
 
                 rplain = opack_pack({'_t': 3, '_x': xid, '_c': resp_c})
                 rhdr = bytes([8]) + (len(rplain) + 16).to_bytes(3, 'big')
-                tnonce = b'\x00\x00\x00\x00' + tx_ctr.to_bytes(8, 'little')
+                tnonce = tx_ctr.to_bytes(12, 'little')
                 tx_ctr += 1
                 sock.sendall(rhdr + aead_seal(tx_key, tnonce, rhdr, rplain))
 
