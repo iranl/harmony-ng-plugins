@@ -17,9 +17,12 @@
 #include <arpa/inet.h>
 #include <errno.h>
 
+#ifndef HUB_BTSTACK_SOCK /* a host test sets its own */
 #define HUB_BTSTACK_SOCK "/tmp/hub_btstack.sock"
+#endif
 
 static volatile int s_running = 1;
+static int s_on_demand = 0;
 
 static void sig_handler(int sig) {
     (void)sig;
@@ -46,12 +49,14 @@ static void trigger_ps5_btstack_wake(const char *host_mac, const char *ctrl_mac)
         if (access(helper, X_OK) != 0) {
             helper = "/data/harmony/plugins/ps5-wake/bin/ps5_wake_helper.sh";
         }
-        /* The helper's output goes to this daemon's log; it refuses to run while another
-         * radio task (an earlier wake) holds the radio */
-        snprintf(cmd, sizeof(cmd), "%s '%s' '%s' 2>&1 &", helper, host_mac, ctrl_mac);
+        /* In persistent mode the helper runs in the background (&) so the loop stays responsive;
+         * in on-demand mode wait for it to finish restoring the radio before exiting. */
+        snprintf(cmd, sizeof(cmd), s_on_demand ? "%s '%s' '%s' 2>&1" : "%s '%s' '%s' 2>&1 &",
+                 helper, host_mac, ctrl_mac);
         printf("[*] ps5-wake: starting the cold-wake helper\n");
         fflush(stdout);
-        system(cmd);
+        int rc = system(cmd);
+        (void)rc;
         return;
     }
 
@@ -98,10 +103,15 @@ static void extract_json_str(const char *buf, const char *key, char *out, size_t
 
 int main(int argc, char **argv) {
     const char *sock_path = (argc > 1) ? argv[1] : "/tmp/plugins/ps5-wake.sock";
+    const char *od = getenv("HARMONY_ON_DEMAND");
+    s_on_demand = (od && strcmp(od, "1") == 0);
 
     setlinebuf(stdout);
-    signal(SIGINT, sig_handler);
-    signal(SIGTERM, sig_handler);
+    struct sigaction sa;
+    memset(&sa, 0, sizeof(sa));
+    sa.sa_handler = sig_handler;
+    sigaction(SIGINT, &sa, NULL);
+    sigaction(SIGTERM, &sa, NULL);
     signal(SIGPIPE, SIG_IGN);
 
     unlink(sock_path);
@@ -142,10 +152,14 @@ int main(int argc, char **argv) {
 
         /* One wake per button: the hub sends press, repeats and release, and each one
          * started a wake of its own */
-        if (strcmp(action, "repeat") == 0 || strcmp(action, "release") == 0) continue;
+        if (strcmp(action, "repeat") == 0 || strcmp(action, "release") == 0) {
+            if (s_on_demand) break;
+            continue;
+        }
 
         if (strcasecmp(command, "Wake") != 0 && strcasecmp(command, "PowerOn") != 0) {
             printf("[-] ps5-wake: command '%s' ignored (only Wake and PowerOn)\n", command);
+            if (s_on_demand) break;
             continue;
         }
 
@@ -156,16 +170,19 @@ int main(int argc, char **argv) {
 
         if (!valid_mac(host_mac)) {
             printf("[-] ps5-wake: host_mac missing or not AA:BB:CC:DD:EE:FF, wake skipped\n");
+            if (s_on_demand) break;
             continue;
         }
         if (ctrl_mac[0] && !valid_mac(ctrl_mac)) {
             printf("[-] ps5-wake: controller_mac not AA:BB:CC:DD:EE:FF, wake skipped\n");
+            if (s_on_demand) break;
             continue;
         }
 
         printf("[*] ps5-wake: wake requested (%s)\n", ctrl_mac[0] ? "cold wake as the controller" : "rest-mode page");
         fflush(stdout);
         trigger_ps5_btstack_wake(host_mac, ctrl_mac);
+        if (s_on_demand) break;
     }
 
     close(sfd);

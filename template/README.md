@@ -34,8 +34,9 @@ CI builds and tests it with the other plugins, so it stays correct.
 
 ## Rules of the Hub
 
-- Stay in the foreground: the Hub starts the binary, restarts it when it exits, stops it with
+- Stay in the foreground: the Hub starts the binary, restarts it when it exits (unless `"on_demand": true` is set in `manifest.json`), stops it with
   SIGTERM. No fork into the background, no pid file.
+- For occasional one-shot plugins (such as wake utilities), set `"on_demand": true` in `manifest.json` and exit the event loop after handling a command or pairing session when `plg_is_on_demand()` (`HARMONY_ON_DEMAND=1`) is true. Keep the persistent loop when `plg_is_on_demand()` is false so the plugin still works on older Hubs.
 - One `poll()` loop is the smallest design (threads work on the Linux 6.18 Hub system, but
   every thread costs RAM). Network calls with short timeouts: the socket queue fills while the
   plugin waits.

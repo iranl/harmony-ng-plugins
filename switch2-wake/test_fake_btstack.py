@@ -87,7 +87,34 @@ try:
 finally:
     proc.terminate()
     proc.wait(5)
-    log.close()
+
+# On-demand mode (HARMONY_ON_DEMAND=1): exits cleanly after Wake and after Find completes
+od_env = dict(os.environ, HARMONY_ON_DEMAND="1")
+for label, kind in (("wake", "wake"), ("pair", "pair")):
+    if os.path.exists(status_path):
+        os.unlink(status_path)
+    p2 = subprocess.Popen([binary, plug_path], env=od_env, stdout=log, stderr=subprocess.STDOUT)
+    try:
+        for _ in range(50):
+            if os.path.exists(plug_path):
+                break
+            time.sleep(0.05)
+        if kind == "wake":
+            send({"command": "Wake", "action": "press", "config": cfg})
+            check(bt_recv().startswith("adv ") and p2.wait(timeout=3) == 0,
+                  "on-demand Wake sends adv and exits 0")
+        else:
+            send({"plugin_id": "switch2-wake", "command": "pair", "action": "start_pair", "timeout_s": 20})
+            check(bt_recv().startswith("adv_listen "), "on-demand Find starts adv_listen")
+            send({"command": "adv_report", "addr": "AA:BB:CC:DD:EE:02", "addr_type": 0, "data": wake_ad})
+            check(bt_recv() == "adv_listen switch2-wake 0\n" and p2.wait(timeout=3) == 0,
+                  "on-demand Find stops listen and exits 0 when found")
+    finally:
+        if p2.poll() is None:
+            p2.terminate()
+            p2.wait(5)
+
+log.close()
 
 if failed:
     print("--- plugin log ---")

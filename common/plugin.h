@@ -179,6 +179,12 @@ PLG_FN int plg_once(const plg_msg_t *m) {
     return m->is_tap || m->is_press;
 }
 
+/* 1 when the Hub started this plugin on demand for a single command or pairing session */
+PLG_FN int plg_is_on_demand(void) {
+    const char *v = getenv("HARMONY_ON_DEMAND");
+    return v && strcmp(v, "1") == 0;
+}
+
 /* Signals, line-buffered stdout, and the bound datagram socket (argv[1], else HARMONY_SOCKET,
  * else /tmp/plugins/<id>.sock). -1 on error. */
 PLG_FN int plg_open(int argc, char **argv, const char *id, char *path, size_t path_sz) {

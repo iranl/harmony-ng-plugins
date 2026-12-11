@@ -39,6 +39,7 @@
 #define NINTENDO_FILTER "53050100037E05"
 
 static volatile int s_running = 1;
+static int s_on_demand = 0;
 
 static void sig_handler(int sig) {
     (void)sig;
@@ -227,6 +228,8 @@ static void on_report(const char *buf) {
 int main(int argc, char **argv) {
     const char *env_sock = getenv("HARMONY_SOCKET");
     const char *sock_path = (env_sock && env_sock[0]) ? env_sock : (argc > 1) ? argv[1] : "/tmp/plugins/" PLUGIN_ID ".sock";
+    const char *od = getenv("HARMONY_ON_DEMAND");
+    s_on_demand = (od && strcmp(od, "1") == 0);
 
     setlinebuf(stdout);
     signal(SIGINT, sig_handler);
@@ -266,6 +269,7 @@ int main(int argc, char **argv) {
             find_stop();
             write_status(0, "error", "No wake advertisement heard: press a button on the paired controller while the Switch 2 sleeps", NULL);
             printf("[-] switch2-wake: Find ended, nothing heard\n");
+            if (s_on_demand) break;
         }
         if (n < 0) {
             if (errno == EINTR || errno == EAGAIN || errno == EWOULDBLOCK) continue;
@@ -280,6 +284,7 @@ int main(int argc, char **argv) {
 
         if (strcmp(command, "adv_report") == 0) {
             on_report(buf);
+            if (s_on_demand && !s_find_until) break;
             continue;
         }
         if (strcmp(command, "pair") == 0) {
@@ -288,14 +293,19 @@ int main(int argc, char **argv) {
                 extract_json_str(buf, "timeout_s", to, sizeof(to));
                 find_start(atoi(to));
             }
+            if (s_on_demand && !s_find_until) break;
             continue;
         }
 
         /* One wake per button: the hub sends press, repeats and release */
-        if (strcmp(action, "repeat") == 0 || strcmp(action, "release") == 0) continue;
+        if (strcmp(action, "repeat") == 0 || strcmp(action, "release") == 0) {
+            if (s_on_demand && !s_find_until) break;
+            continue;
+        }
 
         if (strcasecmp(command, "Wake") != 0 && strcasecmp(command, "PowerOn") != 0) {
             printf("[-] switch2-wake: command '%s' ignored (only Wake and PowerOn)\n", command);
+            if (s_on_demand && !s_find_until) break;
             continue;
         }
 
@@ -306,15 +316,18 @@ int main(int argc, char **argv) {
 
         if (!valid_mac(sw_mac)) {
             printf("[-] switch2-wake: switch_mac missing or not AA:BB:CC:DD:EE:FF, wake skipped\n");
+            if (s_on_demand && !s_find_until) break;
             continue;
         }
         if (!valid_mac(ctrl_mac)) {
             printf("[-] switch2-wake: controller_mac missing or not AA:BB:CC:DD:EE:FF, wake skipped\n");
+            if (s_on_demand && !s_find_until) break;
             continue;
         }
         int pid = parse_pid(pid_str);
         if (pid < 0) {
             printf("[-] switch2-wake: controller_pid '%s' not 2066, 2067 or 2069, wake skipped\n", pid_str);
+            if (s_on_demand && !s_find_until) break;
             continue;
         }
 
@@ -322,6 +335,7 @@ int main(int argc, char **argv) {
         parse_mac(sw_mac, sw);
         printf("[*] switch2-wake: waking %s as controller %s (pid %04x)\n", sw_mac, ctrl_mac, pid);
         send_wake(sw, ctrl_mac, (uint16_t)pid);
+        if (s_on_demand && !s_find_until) break;
     }
 
     if (s_find_until) find_stop();

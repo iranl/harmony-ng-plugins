@@ -95,12 +95,19 @@ int main(int argc, char **argv) {
     char path[128];
     int fd = plg_open(argc, argv, ID, path, sizeof(path));
     if (fd < 0) return 1;
+    int on_demand = plg_is_on_demand();
     char buf[4096];
     while (plg_running) {
         int r = plg_recv(fd, buf, sizeof(buf), s_find.ip[0] ? 100 : -1);
         if (r < 0) break;
-        if (r > 0) handle(buf);
-        if (s_find.ip[0]) find_step();
+        if (r > 0) {
+            handle(buf);
+            if (on_demand && !s_find.ip[0]) break;
+        }
+        if (s_find.ip[0]) {
+            find_step();
+            if (on_demand && !s_find.ip[0]) break;
+        }
     }
     close(fd);
     unlink(path);

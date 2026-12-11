@@ -104,5 +104,32 @@ check('Find MAC without an answer ends with an error', st and st['ok'] is False 
 
 proc.terminate()
 check('stops on SIGTERM', proc.wait(timeout=3) == 0)
+
+# On-demand mode (HARMONY_ON_DEMAND=1): exits cleanly after one command or one pairing session
+od_env = dict(env, HARMONY_ON_DEMAND='1')
+proc_od = subprocess.Popen([BIN, SOCK], env=od_env, stdout=log, stderr=subprocess.STDOUT)
+for _ in range(50):
+    if os.path.exists(SOCK):
+        break
+    time.sleep(0.05)
+send({'plugin_id': 'wol', 'command': 'PowerOn', 'action': 'tap', 'config': cfg})
+p = packets()
+check('on-demand PowerOn sends magic packet and exits 0',
+      len(p) == 3 and proc_od.wait(timeout=3) == 0)
+
+try:
+    os.unlink(STATUS)
+except OSError:
+    pass
+proc_od2 = subprocess.Popen([BIN, SOCK], env=od_env, stdout=log, stderr=subprocess.STDOUT)
+for _ in range(50):
+    if os.path.exists(SOCK):
+        break
+    time.sleep(0.05)
+send({'plugin_id': 'wol', 'command': 'pair', 'action': 'start_pair', 'host': 'not/an address'})
+st = status()
+check('on-demand Find MAC exits 0 after error',
+      st and st['ok'] is False and proc_od2.wait(timeout=3) == 0)
+
 print('[+] wol: all checks passed' if not fails else '[-] wol: %d failed' % fails)
 sys.exit(1 if fails else 0)
