@@ -6,14 +6,24 @@
   "model": "Network receiver (eISCP)",
   "category": "receiver",
   "icon": "receiver",
-  "description": "Onkyo, Pioneer (2016 and later) and Integra network receivers over eISCP (TCP port 60128).",
+  "description": "Onkyo, Pioneer (2016 and later) and Integra network receivers over eISCP (TCP port 60128): the onkyo-eiscp plugin (discrete power, volume, mute, inputs and live state), raw eISCP TCP commands, or infrared.",
   "transports": {
+    "plugin": {
+      "label": "onkyo-eiscp plugin (discrete power, inputs, live state)",
+      "id": "onkyo-eiscp",
+      "default": true,
+      "config": {
+        "host": "{{host}}",
+        "port": "{{port}}"
+      },
+      "default_commands": true
+    },
     "tcp": {
-      "label": "eISCP (port 60128)",
+      "label": "eISCP raw packets (TCP 60128)",
       "default": true,
       "connection": {
         "netHost": "{{host}}",
-        "netPort": 60128
+        "netPort": "{{port}}"
       }
     },
     "ir": {
@@ -21,7 +31,7 @@
     }
   },
   "setup": {
-    "message": "Enter the receiver's IP address. To turn it on over the network, enable Network Standby on the receiver.",
+    "message": "Enter the receiver's IP address and enable Network Control / Network Standby on the receiver (Onkyo: Setup > Hardware Setup > Network > Network Control: On), so it answers and can be powered on over the network. The onkyo-eiscp plugin also reports power, volume, mute and inputs when the device's state source is set to Plugin.",
     "fields": [
       {
         "key": "host",
@@ -29,6 +39,12 @@
         "type": "string",
         "required": true,
         "placeholder": "192.168.1.50"
+      },
+      {
+        "key": "port",
+        "label": "eISCP port",
+        "type": "number",
+        "default": 60128
       }
     ]
   },

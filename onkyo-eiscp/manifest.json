@@ -1,0 +1,71 @@
+{
+  "id": "onkyo-eiscp",
+  "name": "Onkyo / Pioneer / Integra AV Receiver (eISCP)",
+  "version": "1.0.0",
+  "min_harmony_version": "4.0.0",
+  "author": "Harmony-NG Community",
+  "description": "Control Onkyo, Pioneer (2016 and later) and Integra AV receivers over eISCP (TCP port 60128): discrete power, volume, mute, inputs, and live power, volume, mute and input state.",
+  "homepage": "https://github.com/Harmony-NG/harmony-ng-plugins/tree/main/onkyo-eiscp",
+  "entrypoint": "bin/onkyo_eiscp",
+  "files": [
+    "manifest.json",
+    "bin/onkyo_eiscp"
+  ],
+  "device_definition": {
+    "device_type": "onkyo",
+    "display_name": "Onkyo / Pioneer / Integra AV Receiver",
+    "config_fields": [
+      {
+        "key": "host",
+        "label": "IP Address or Host Name",
+        "type": "string",
+        "placeholder": "192.168.1.50"
+      },
+      {
+        "key": "port",
+        "label": "eISCP Port",
+        "type": "number",
+        "default": 60128
+      }
+    ],
+    "default_commands": [
+      { "name": "PowerOn", "keyCode": "PLUGIN:onkyo-eiscp:PowerOn" },
+      { "name": "PowerOff", "keyCode": "PLUGIN:onkyo-eiscp:PowerOff" },
+      { "name": "PowerToggle", "keyCode": "PLUGIN:onkyo-eiscp:PowerToggle" },
+      { "name": "VolumeUp", "keyCode": "PLUGIN:onkyo-eiscp:VolumeUp" },
+      { "name": "VolumeDown", "keyCode": "PLUGIN:onkyo-eiscp:VolumeDown" },
+      { "name": "Volume", "keyCode": "PLUGIN:onkyo-eiscp:Volume", "range": [0, 100] },
+      { "name": "Mute", "keyCode": "PLUGIN:onkyo-eiscp:Mute" },
+      { "name": "MuteToggle", "keyCode": "PLUGIN:onkyo-eiscp:MuteToggle" },
+      { "name": "MuteOn", "keyCode": "PLUGIN:onkyo-eiscp:MuteOn" },
+      { "name": "MuteOff", "keyCode": "PLUGIN:onkyo-eiscp:MuteOff" },
+      { "name": "VolumeMute", "keyCode": "PLUGIN:onkyo-eiscp:VolumeMute" },
+      { "name": "InputBd/Dvd", "keyCode": "PLUGIN:onkyo-eiscp:InputBd/Dvd" },
+      { "name": "InputVcr/Dvr", "keyCode": "PLUGIN:onkyo-eiscp:InputVcr/Dvr" },
+      { "name": "InputCbl/Sat", "keyCode": "PLUGIN:onkyo-eiscp:InputCbl/Sat" },
+      { "name": "InputGame", "keyCode": "PLUGIN:onkyo-eiscp:InputGame" },
+      { "name": "InputAux", "keyCode": "PLUGIN:onkyo-eiscp:InputAux" },
+      { "name": "InputPc", "keyCode": "PLUGIN:onkyo-eiscp:InputPc" },
+      { "name": "InputStrmBox", "keyCode": "PLUGIN:onkyo-eiscp:InputStrmBox" },
+      { "name": "InputTv/Cd", "keyCode": "PLUGIN:onkyo-eiscp:InputTv/Cd" },
+      { "name": "InputFm", "keyCode": "PLUGIN:onkyo-eiscp:InputFm" },
+      { "name": "InputAm", "keyCode": "PLUGIN:onkyo-eiscp:InputAm" },
+      { "name": "InputTuner", "keyCode": "PLUGIN:onkyo-eiscp:InputTuner" },
+      { "name": "InputMusicServer", "keyCode": "PLUGIN:onkyo-eiscp:InputMusicServer" },
+      { "name": "InputInternetRadio", "keyCode": "PLUGIN:onkyo-eiscp:InputInternetRadio" },
+      { "name": "InputUsb", "keyCode": "PLUGIN:onkyo-eiscp:InputUsb" },
+      { "name": "InputNet", "keyCode": "PLUGIN:onkyo-eiscp:InputNet" },
+      { "name": "InputPort", "keyCode": "PLUGIN:onkyo-eiscp:InputPort" }
+    ],
+    "optional_commands": [
+      { "name": "InputBluRay", "keyCode": "PLUGIN:onkyo-eiscp:InputBluRay" },
+      { "name": "InputCable", "keyCode": "PLUGIN:onkyo-eiscp:InputCable" },
+      { "name": "InputNetwork", "keyCode": "PLUGIN:onkyo-eiscp:InputNetwork" },
+      { "name": "InputTV", "keyCode": "PLUGIN:onkyo-eiscp:InputTV" },
+      { "name": "InputBluetooth", "keyCode": "PLUGIN:onkyo-eiscp:InputBluetooth" },
+      { "name": "InputAux2", "keyCode": "PLUGIN:onkyo-eiscp:InputAux2" },
+      { "name": "InputTape", "keyCode": "PLUGIN:onkyo-eiscp:InputTape" },
+      { "name": "InputPhono", "keyCode": "PLUGIN:onkyo-eiscp:InputPhono" }
+    ]
+  }
+}

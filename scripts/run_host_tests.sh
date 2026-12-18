@@ -64,6 +64,10 @@ mkdir -p "$WORK/switch2_e2e"
 gcc -Wall -Werror -DHUB_BTSTACK_SOCK="\"$WORK/switch2_e2e/bt.sock\"" "$ROOT/switch2-wake/switch2_wake.c" -o "$WORK/switch2_wake"
 timeout 60 python3 "$ROOT/switch2-wake/test_fake_btstack.py" "$WORK/switch2_wake" "$WORK/switch2_e2e"
 
+echo "[*] onkyo-eiscp self-check"
+gcc -Wall -Werror -Wno-unused-function -I"$ROOT/common" "$ROOT/onkyo-eiscp/test_onkyo_eiscp.c" -o "$WORK/onkyo_eiscp_selfcheck"
+"$WORK/onkyo_eiscp_selfcheck"
+
 echo "[*] wol"
 gcc -Wall -Werror -I"$ROOT/common" "$ROOT/wol/wol.c" -o "$WORK/wol"
 timeout 60 python3 "$ROOT/wol/test_wol.py" "$WORK/wol" "$WORK/wol_e2e" || {
@@ -118,5 +122,6 @@ gcc -Wall -Werror -Wno-unused-function -I"$ROOT/common" -I"$ROOT/ps5-ava" \
 timeout 60 python3 "$ROOT/ps5-ava/test_fake_ps5_ava.py" "$E2E_PS5_AVA/ps5_ava" "$E2E_PS5_AVA" || {
     echo "--- plugin log ---"; cat "$E2E_PS5_AVA/plugin.log"; exit 1; }
 build_tv template my_plugin.c test_my_plugin.py
+build_tv onkyo-eiscp onkyo_eiscp.c test_fake_onkyo.py
 
 echo "[+] Host tests passed"
